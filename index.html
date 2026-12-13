@@ -607,16 +607,16 @@ function buildCutoutSprite(img) {
 }
 
 function initSprites() {
-  for (const [key, uri] of Object.entries(SPRITES)) {
-    const img = new Image();
-    SPRITE_CACHE[key] = { img, cutout: null, ready: false };
-    img.onload = () => {
-      SPRITE_CACHE[key].cutout = buildCutoutSprite(img);
-      SPRITE_CACHE[key].ready = true;
-      if (key === 'gongzi' && typeof drawLogoCat === 'function') drawLogoCat();
-    };
-    img.src = uri;
-  }
+  const uri = SPRITES.gongzi;
+  if (!uri) return;
+  const img = new Image();
+  SPRITE_CACHE.gongzi = { img, cutout: null, ready: false };
+  img.onload = () => {
+    SPRITE_CACHE.gongzi.cutout = buildCutoutSprite(img);
+    SPRITE_CACHE.gongzi.ready = true;
+    if (typeof drawLogoCat === 'function') drawLogoCat();
+  };
+  img.src = uri;
 }
 initSprites();
 
@@ -2907,20 +2907,22 @@ function drawSlipperShape(c2d, scale = 1) {
 }
 
 /* =========================================================
-   Enemies Art: Embedded Cutout Sprites
+   Enemies Art: Hand-Drawn Canvas Cats + Emoji Accents
    (貪吃小橘, 巷口胖虎, 鬼祟賓士, 罐頭霸王貓)
    ========================================================= */
 function drawEnemy(e, t) {
-  // Tuxedo dash afterimages (translucent sprite ghosts)
+  // Tuxedo dash afterimages (sleek translucent cat ghosts)
   if (e.type === 'tuxedo' && e.afterimages.length) {
     for (const ai of e.afterimages) {
       ctx.save();
-      ctx.globalAlpha = ai.life * 0.32;
-      const drawnGhost = drawSpriteCutout(ctx, 'tuxedo', ai.x, ai.y - 2, e.r * 2.9, e.facing < 0, e.r);
-      if (!drawnGhost) {
-        ctx.fillStyle = '#263238';
-        ctx.beginPath(); ctx.ellipse(ai.x, ai.y, 18, 13, 0, 0, Math.PI * 2); ctx.fill();
-      }
+      ctx.globalAlpha = ai.life * 0.34;
+      ctx.translate(ai.x, ai.y);
+      ctx.scale(e.facing, 1);
+      ctx.fillStyle = '#1b222c';
+      ctx.strokeStyle = 'rgba(128,222,234,0.72)';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.ellipse(-2, 3, e.r * 0.92, e.r * 0.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(e.r * 0.25, -4, e.r * 0.56, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
   }
@@ -3005,89 +3007,535 @@ function drawEnemy(e, t) {
   }
 }
 
-/* 1. 貪吃小橘 — Embedded Cutout Sprite */
+/* 1. 貪吃小橘 — Hand-Drawn Eager Orange Tabby Kitten */
 function drawOrangeKitten(e, wib) {
   ctx.save();
-  ctx.rotate(wib * 0.06);
-  ctx.shadowColor = 'rgba(28,14,5,0.36)';
-  ctx.shadowBlur = 6;
-  ctx.shadowOffsetY = 2;
-  // Sprite naturally pounces left; flip when moving right
-  if (!drawSpriteCutout(ctx, 'orange', 0, -2, e.r * 3.0, e.facing > 0, e.r * 1.1)) {
-    ctx.fillStyle = '#ffa23a';
-    ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
-  }
+  ctx.scale(e.facing, 1);
+  ctx.rotate(wib * 0.07);
+
+  // Swishing orange tail
+  ctx.strokeStyle = '#d96b14';
+  ctx.lineWidth = 6.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-13, 6);
+  ctx.quadraticCurveTo(-24, -1 + wib * 4, -22, -11 + wib * 5);
+  ctx.stroke();
+  ctx.strokeStyle = '#ffaa44';
+  ctx.lineWidth = 3.8;
+  ctx.stroke();
+
+  // Little running paws
+  ctx.fillStyle = '#fff3df';
+  ctx.strokeStyle = '#b85610';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.ellipse(-7 + wib * 2.5, 14, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(8 - wib * 2.5, 14, 5, 3.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Plump kitten body
+  ctx.fillStyle = '#ffa23a';
+  ctx.strokeStyle = '#b85610';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath(); ctx.ellipse(-1, 4, 17, 13.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Creamy tummy patch
+  ctx.fillStyle = '#fff2d8';
+  ctx.beginPath(); ctx.ellipse(4, 7, 9, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Back tabby stripes
+  ctx.strokeStyle = '#c85a12';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-11, -3); ctx.lineTo(-8, 3);
+  ctx.moveTo(-6, -5); ctx.lineTo(-4, 2);
+  ctx.stroke();
+
+  // Pointy ears
+  ctx.fillStyle = '#ff9c30';
+  ctx.strokeStyle = '#b85610';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-7, -12); ctx.lineTo(-10, -25); ctx.lineTo(1, -18); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(4, -18); ctx.lineTo(13, -25); ctx.lineTo(14, -11); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // Pink inner ears
+  ctx.fillStyle = '#ffab91';
+  ctx.beginPath(); ctx.moveTo(-6, -14); ctx.lineTo(-8, -21); ctx.lineTo(-1, -17); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(6, -17); ctx.lineTo(11, -21); ctx.lineTo(12, -13); ctx.closePath(); ctx.fill();
+
+  // Round head
+  ctx.fillStyle = '#ffa842';
+  ctx.strokeStyle = '#b85610';
+  ctx.lineWidth = 2.1;
+  ctx.beginPath(); ctx.ellipse(3, -8, 14.5, 12.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Forehead tabby stripes
+  ctx.strokeStyle = '#c85a12';
+  ctx.lineWidth = 1.9;
+  ctx.beginPath();
+  ctx.moveTo(0, -19); ctx.lineTo(0, -14);
+  ctx.moveTo(4, -19.5); ctx.lineTo(4, -13.5);
+  ctx.moveTo(8, -18.5); ctx.lineTo(7, -14);
+  ctx.stroke();
+
+  // Creamy muzzle cheeks
+  ctx.fillStyle = '#fff5e4';
+  ctx.beginPath(); ctx.ellipse(7, -4.5, 8, 5.2, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Sparkling hungry eyes
+  ctx.fillStyle = '#2a1508';
+  ctx.beginPath(); ctx.arc(1, -9.5, 2.7, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(10.5, -9.5, 2.7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(1.9, -10.5, 1.05, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(11.4, -10.5, 1.05, 0, Math.PI * 2); ctx.fill();
+
+  // Pink nose & greedy open mouth + drool drop
+  ctx.fillStyle = '#ff6f8b';
+  ctx.beginPath(); ctx.ellipse(6.2, -6.5, 2.2, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#d84359';
+  ctx.beginPath(); ctx.arc(6.4, -3.5, 2.8, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = '#80deea';
+  ctx.beginPath(); ctx.ellipse(8.8, -0.5 + Math.abs(wib) * 1.4, 1.6, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Whiskers
+  ctx.strokeStyle = '#7c3a0c';
+  ctx.lineWidth = 1.1;
+  ctx.beginPath();
+  ctx.moveTo(-2, -5.5); ctx.lineTo(-9, -6.5);
+  ctx.moveTo(-2, -3.5); ctx.lineTo(-8.5, -2.5);
+  ctx.moveTo(13, -5.5); ctx.lineTo(19, -6.5);
+  ctx.moveTo(13, -3.5); ctx.lineTo(18.5, -2.5);
+  ctx.stroke();
+
   ctx.restore();
 }
 
-/* 2. 巷口胖虎 — Embedded Cutout Sprite */
+/* 2. 巷口胖虎 — Hand-Drawn Chubby Tough Alley Tabby */
 function drawPanghuCat(e, wib) {
   ctx.save();
+  ctx.scale(e.facing, 1);
   ctx.rotate(wib * 0.04);
-  ctx.shadowColor = 'rgba(24,10,4,0.42)';
-  ctx.shadowBlur = 8;
-  ctx.shadowOffsetY = 3;
-  if (!drawSpriteCutout(ctx, 'panghu', 0, -4, e.r * 2.75, e.facing < 0, e.r * 1.05)) {
-    ctx.fillStyle = '#b57034';
-    ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
-  }
+
+  // Thick striped tail
+  ctx.strokeStyle = '#5c2c0c';
+  ctx.lineWidth = 10;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-24, 9);
+  ctx.quadraticCurveTo(-38, 4 + wib * 4, -35, -9 + wib * 4);
+  ctx.stroke();
+  ctx.strokeStyle = '#cf782a';
+  ctx.lineWidth = 6;
+  ctx.stroke();
+
+  // Heavy stomping paws
+  ctx.fillStyle = '#f8e2be';
+  ctx.strokeStyle = '#5c2c0c';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.ellipse(-12 + wib * 2, 23, 8.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(13 - wib * 2, 23, 8.5, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Huge round chubby body
+  ctx.fillStyle = '#d47a2a';
+  ctx.strokeStyle = '#542609';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(-1, 6, 30, 24, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Big round creamy belly
+  ctx.fillStyle = '#ffe9c4';
+  ctx.beginPath(); ctx.ellipse(5, 11, 18.5, 14.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Bold dark-brown tiger stripes on back & flanks
+  ctx.strokeStyle = '#5a2b0c';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-22, -4); ctx.lineTo(-14, 2);
+  ctx.moveTo(-24, 4); ctx.lineTo(-15, 8);
+  ctx.moveTo(-20, 12); ctx.lineTo(-13, 14);
+  ctx.stroke();
+
+  // Street-boss red collar + gold bell
+  ctx.strokeStyle = '#c62828';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(3, -5, 18, 0.28 * Math.PI, 0.78 * Math.PI);
+  ctx.stroke();
+  ctx.fillStyle = '#ffd54f';
+  ctx.strokeStyle = '#8c5608';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(7, 12, 4.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Tough stubby ears (one with street-cat nick)
+  ctx.fillStyle = '#c96f24';
+  ctx.strokeStyle = '#542609';
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(-13, -18); ctx.lineTo(-17, -33); ctx.lineTo(-11, -29); ctx.lineTo(-9, -31); ctx.lineTo(-2, -23);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(8, -23); ctx.lineTo(19, -33); ctx.lineTo(20, -16);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#e5988b';
+  ctx.beginPath(); ctx.moveTo(11, -22); ctx.lineTo(17, -28); ctx.lineTo(17, -18); ctx.closePath(); ctx.fill();
+
+  // Broad chunky head
+  ctx.fillStyle = '#d98130';
+  ctx.strokeStyle = '#542609';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(3, -11, 22, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Forehead tiger stripes
+  ctx.strokeStyle = '#542609';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.moveTo(-2, -27); ctx.lineTo(-1, -20);
+  ctx.moveTo(4, -28); ctx.lineTo(4, -19.5);
+  ctx.moveTo(10, -26.5); ctx.lineTo(9, -20);
+  ctx.stroke();
+
+  // Puffy muzzle
+  ctx.fillStyle = '#fff0d6';
+  ctx.beginPath(); ctx.ellipse(8, -5.5, 11.5, 7, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Glaring amber eyes + fierce furrowed brows
+  ctx.fillStyle = '#ffd54f';
+  ctx.strokeStyle = '#3d1a05';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(-1, -12, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.arc(13.5, -12, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#230d02';
+  ctx.beginPath(); ctx.ellipse(0, -12, 1.6, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(14.5, -12, 1.6, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = '#3d1a05';
+  ctx.lineWidth = 3.2;
+  ctx.beginPath();
+  ctx.moveTo(-7, -17.5); ctx.lineTo(4, -14.5);
+  ctx.moveTo(19, -17.5); ctx.lineTo(9, -14.5);
+  ctx.stroke();
+
+  // Nose, grumpy scowl & tiny fang
+  ctx.fillStyle = '#b95858';
+  ctx.beginPath(); ctx.ellipse(7.5, -8, 3.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#4e2208';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(7.5, -2.5, 5.2, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.moveTo(10.5, -4.5); ctx.lineTo(12, -1); ctx.lineTo(13.5, -4.5); ctx.closePath(); ctx.fill();
+
+  // Thick whiskers
+  ctx.strokeStyle = '#542609';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(-5, -6.5); ctx.lineTo(-16, -8);
+  ctx.moveTo(-5, -3.5); ctx.lineTo(-15, -2);
+  ctx.moveTo(18, -6.5); ctx.lineTo(28, -8);
+  ctx.moveTo(18, -3.5); ctx.lineTo(27, -2);
+  ctx.stroke();
+
   ctx.restore();
 }
 
-/* 3. 鬼祟賓士 — Embedded Cutout Sprite */
+/* 3. 鬼祟賓士 — Hand-Drawn Sleek Sneaky Tuxedo Cat */
 function drawTuxedoCat(e, wib) {
   const crouching = e.tuxState === 'windup';
   const dashing = e.tuxState === 'dash';
   ctx.save();
-  if (crouching) ctx.scale(1.16, 0.82);
-  else if (dashing) ctx.scale(1.22, 0.88);
+  ctx.scale(e.facing, 1);
+  if (crouching) ctx.scale(1.18, 0.80);
+  else if (dashing) ctx.scale(1.24, 0.86);
   ctx.rotate(wib * 0.05);
-  ctx.shadowColor = dashing ? 'rgba(128,222,234,0.65)' : 'rgba(15,18,24,0.42)';
-  ctx.shadowBlur = dashing ? 12 : 7;
-  ctx.shadowOffsetY = 2;
-  // Sprite naturally prowls right; flip when moving left
-  if (!drawSpriteCutout(ctx, 'tuxedo', 0, -3, e.r * 3.05, e.facing < 0, e.r * 1.1)) {
-    ctx.fillStyle = '#242933';
-    ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
+
+  // Dash speed streaks
+  if (dashing) {
+    ctx.strokeStyle = 'rgba(128,222,234,0.8)';
+    ctx.lineWidth = 2.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-22, -8); ctx.lineTo(-38, -8);
+    ctx.moveTo(-24, 2); ctx.lineTo(-42, 2);
+    ctx.moveTo(-20, 11); ctx.lineTo(-35, 11);
+    ctx.stroke();
   }
+
+  // Sleek black tail with white tip
+  ctx.strokeStyle = '#181d25';
+  ctx.lineWidth = 5.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-15, 5);
+  ctx.quadraticCurveTo(-29, -4 + wib * 5, -25, -16 + wib * 6);
+  ctx.stroke();
+  ctx.fillStyle = '#f5f8fc';
+  ctx.beginPath(); ctx.arc(-25, -16 + wib * 6, 3.2, 0, Math.PI * 2); ctx.fill();
+
+  // White-socked paws
+  ctx.fillStyle = '#f5f8fc';
+  ctx.strokeStyle = '#151a22';
+  ctx.lineWidth = 1.7;
+  ctx.beginPath(); ctx.ellipse(-8 + wib * 3, 15, 5.8, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(10 - wib * 3, 15, 5.8, 3.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Sleek charcoal-black body
+  ctx.fillStyle = '#202630';
+  ctx.strokeStyle = '#0d1016';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.ellipse(-1, 4, 20, 14, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Crisp white tuxedo chest bib
+  ctx.fillStyle = '#f7f9fc';
+  ctx.beginPath();
+  ctx.moveTo(4, -3);
+  ctx.quadraticCurveTo(15, 2, 13, 13);
+  ctx.quadraticCurveTo(6, 15, 1, 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sharp sleek ears
+  ctx.fillStyle = '#1d222c';
+  ctx.strokeStyle = '#0d1016';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-7, -14); ctx.lineTo(-10, -29); ctx.lineTo(2, -20); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(5, -20); ctx.lineTo(15, -29); ctx.lineTo(16, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#f2a2b2';
+  ctx.beginPath(); ctx.moveTo(-6, -16); ctx.lineTo(-8, -24); ctx.lineTo(0, -19); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(7, -19); ctx.lineTo(13, -24); ctx.lineTo(14, -15); ctx.closePath(); ctx.fill();
+
+  // Head (black upper mask + iconic white inverted-V tuxedo face!)
+  ctx.fillStyle = '#202630';
+  ctx.strokeStyle = '#0d1016';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.ellipse(4, -9, 15.5, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Iconic white inverted-V lower mask (賓士標誌白臉)
+  ctx.fillStyle = '#f7f9fc';
+  ctx.beginPath();
+  ctx.moveTo(7, -12.5);
+  ctx.lineTo(18.5, -5);
+  ctx.quadraticCurveTo(16, 3.5, 6, 3.5);
+  ctx.quadraticCurveTo(-4, 3, -4.5, -5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Sneaky glowing cat eyes (electric cyan-gold when winding up or dashing!)
+  const eyeColor = (crouching || dashing) ? '#00e5ff' : '#c6ff00';
+  ctx.fillStyle = eyeColor;
+  ctx.beginPath(); ctx.ellipse(1, -10.5, 3.8, 2.7, 0.22, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(12.5, -10.5, 3.8, 2.7, -0.22, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#0a0d12';
+  ctx.beginPath(); ctx.ellipse(1.6, -10.5, 1.1, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(13.1, -10.5, 1.1, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Pink nose & mischievous smirk
+  ctx.fillStyle = '#f48fb1';
+  ctx.beginPath(); ctx.ellipse(7.2, -6.2, 2.2, 1.5, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#263238';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(3.5, -2.5); ctx.quadraticCurveTo(7.5, 0.5, 12.5, -3);
+  ctx.stroke();
+
+  // Crisp white whiskers
+  ctx.strokeStyle = 'rgba(245,250,255,0.9)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(-2, -5.5); ctx.lineTo(-11, -7);
+  ctx.moveTo(-2, -3); ctx.lineTo(-10, -2);
+  ctx.moveTo(15, -5.5); ctx.lineTo(23, -7);
+  ctx.moveTo(15, -3); ctx.lineTo(22, -2);
+  ctx.stroke();
+
   ctx.restore();
 }
 
-/* 4. 第 10 波 Boss：罐頭霸王貓 — Large Overlord Sprite + Royal Cape & Golden Crown */
+/* 4. 第 10 波 Boss：罐頭霸王貓 — Hand-Drawn Overlord Cat + Royal Cape & Golden Crown */
 function drawBossCat(e, wib, t) {
   const raging = e.bossState === 'telegraph' || e.bossState === 'charge';
+  const stunned = e.bossState === 'stun';
   ctx.save();
 
   // Boss menace aura
-  const aura = ctx.createRadialGradient(0, 0, 18, 0, 0, e.r * 1.45);
-  aura.addColorStop(0, raging ? 'rgba(255,61,0,0.42)' : 'rgba(255,193,7,0.32)');
+  const aura = ctx.createRadialGradient(0, 0, 18, 0, 0, e.r * 1.48);
+  aura.addColorStop(0, raging ? 'rgba(255,61,0,0.46)' : 'rgba(255,193,7,0.34)');
   aura.addColorStop(1, 'rgba(255,87,34,0)');
   ctx.fillStyle = aura;
-  ctx.beginPath(); ctx.arc(0, 0, e.r * 1.45, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, e.r * 1.48, 0, Math.PI * 2); ctx.fill();
 
-  // Royal tattered crimson cape behind Boss sprite
+  // Royal tattered crimson cape behind Boss
   ctx.fillStyle = '#b71c1c';
-  ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2.6;
+  ctx.strokeStyle = '#ffd54f'; ctx.lineWidth = 2.8;
   ctx.beginPath();
-  ctx.moveTo(-34, -22); ctx.lineTo(34, -22);
-  ctx.lineTo(54, 34 + wib * 4); ctx.lineTo(-54, 34 - wib * 4);
+  ctx.moveTo(-36, -18); ctx.lineTo(36, -18);
+  ctx.lineTo(56, 36 + wib * 4); ctx.lineTo(32, 30); ctx.lineTo(0, 38 - wib * 3);
+  ctx.lineTo(-32, 30); ctx.lineTo(-56, 36 - wib * 4);
   ctx.closePath(); ctx.fill(); ctx.stroke();
 
-  // Large Boss cat cutout sprite
+  // Boss Cat body & face (flipped by facing)
   ctx.save();
-  ctx.rotate(wib * 0.035);
-  ctx.shadowColor = raging ? 'rgba(255,61,0,0.75)' : 'rgba(30,10,4,0.52)';
-  ctx.shadowBlur = raging ? 18 : 12;
-  ctx.shadowOffsetY = 4;
-  if (!drawSpriteCutout(ctx, 'panghu', 0, -6, e.r * 2.68, e.facing < 0, e.r * 1.05)) {
-    ctx.fillStyle = '#754220';
-    ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI * 2); ctx.fill();
+  ctx.scale(e.facing, 1);
+  ctx.rotate(wib * 0.032);
+
+  // Heavy boss tail whipping behind
+  ctx.strokeStyle = '#2d1406';
+  ctx.lineWidth = 12;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-32, 16);
+  ctx.quadraticCurveTo(-52, 6 + wib * 6, -46, -14 + wib * 7);
+  ctx.stroke();
+  ctx.strokeStyle = '#8b4c21';
+  ctx.lineWidth = 7;
+  ctx.stroke();
+
+  // Clawed stomping paws
+  ctx.fillStyle = '#f2d3aa';
+  ctx.strokeStyle = '#2d1406';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath(); ctx.ellipse(-18 + wib * 2.5, 34, 12, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(19 - wib * 2.5, 34, 12, 7.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Massive muscular overlord body
+  const bodyGrad = ctx.createRadialGradient(4, 4, 8, 0, 12, 46);
+  bodyGrad.addColorStop(0, raging ? '#b44e1e' : '#9c5928');
+  bodyGrad.addColorStop(1, '#58290d');
+  ctx.fillStyle = bodyGrad;
+  ctx.strokeStyle = '#2b1204';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(0, 11, 41, 32, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Cream chest fur ruff
+  ctx.fillStyle = '#f7dfbd';
+  ctx.beginPath(); ctx.ellipse(6, 16, 22, 17, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Bold dark boss stripes on shoulders
+  ctx.strokeStyle = '#331505';
+  ctx.lineWidth = 4.2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-31, 0); ctx.lineTo(-20, 6);
+  ctx.moveTo(-33, 10); ctx.lineTo(-21, 14);
+  ctx.moveTo(-28, 20); ctx.lineTo(-19, 22);
+  ctx.stroke();
+
+  // Royal studded collar + golden tuna medallion
+  ctx.strokeStyle = '#c62828';
+  ctx.lineWidth = 7;
+  ctx.beginPath(); ctx.arc(3, -6, 25, 0.26 * Math.PI, 0.78 * Math.PI); ctx.stroke();
+  ctx.fillStyle = '#ffd54f';
+  ctx.strokeStyle = '#8c5307';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(7, 19, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d84315';
+  ctx.beginPath(); ctx.arc(7, 19, 3.2, 0, Math.PI * 2); ctx.fill();
+
+  // Large tufted overlord ears
+  ctx.fillStyle = '#7c401a';
+  ctx.strokeStyle = '#2b1204';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath(); ctx.moveTo(-20, -24); ctx.lineTo(-27, -47); ctx.lineTo(-6, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(10, -34); ctx.lineTo(29, -47); ctx.lineTo(26, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#d88b7e';
+  ctx.beginPath(); ctx.moveTo(-18, -26); ctx.lineTo(-22, -40); ctx.lineTo(-10, -32); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(13, -32); ctx.lineTo(24, -40); ctx.lineTo(22, -24); ctx.closePath(); ctx.fill();
+
+  // Huge menacing head
+  ctx.fillStyle = raging ? '#a84b1f' : '#8f4f22';
+  ctx.strokeStyle = '#2b1204';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.ellipse(3, -15, 31, 25, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  // Forehead stripes
+  ctx.strokeStyle = '#331505';
+  ctx.lineWidth = 3.4;
+  ctx.beginPath();
+  ctx.moveTo(-4, -37); ctx.lineTo(-3, -28);
+  ctx.moveTo(4, -39); ctx.lineTo(4, -27);
+  ctx.moveTo(12, -37); ctx.lineTo(11, -28);
+  ctx.stroke();
+
+  // Muzzle
+  ctx.fillStyle = '#f8e2c2';
+  ctx.beginPath(); ctx.ellipse(9, -7, 16, 10, 0, 0, Math.PI * 2); ctx.fill();
+
+  // Eyes (react to stun / raging / march)
+  if (stunned) {
+    ctx.strokeStyle = '#ffe066';
+    ctx.lineWidth = 3.2;
+    const drawX = (cx, cy) => {
+      ctx.beginPath();
+      ctx.moveTo(cx - 5, cy - 5); ctx.lineTo(cx + 5, cy + 5);
+      ctx.moveTo(cx + 5, cy - 5); ctx.lineTo(cx - 5, cy + 5);
+      ctx.stroke();
+    };
+    drawX(-4, -17);
+    drawX(17, -17);
+  } else {
+    ctx.fillStyle = raging ? '#ffea00' : '#ffd54f';
+    ctx.strokeStyle = raging ? '#d50000' : '#2b1204';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.arc(-4, -17, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(17, -17, 6.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = raging ? '#b71c1c' : '#1b0a02';
+    ctx.beginPath(); ctx.ellipse(-2.8, -17, 2.2, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(18.2, -17, 2.2, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Heavy furious brows
+    ctx.strokeStyle = '#240d03';
+    ctx.lineWidth = 4.4;
+    ctx.beginPath();
+    ctx.moveTo(-14, -25); ctx.lineTo(4, -20);
+    ctx.moveTo(26, -25); ctx.lineTo(10, -20);
+    ctx.stroke();
   }
+
+  // Battle scar across eye/cheek
+  ctx.strokeStyle = '#ffab91';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath();
+  ctx.moveTo(-9, -24); ctx.lineTo(-1, -9);
+  ctx.stroke();
+
+  // Nose & mouth (roaring fanged mouth when raging!)
+  ctx.fillStyle = '#a83c3c';
+  ctx.beginPath(); ctx.ellipse(8.5, -11, 4.6, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+  if (raging) {
+    ctx.fillStyle = '#7f0000';
+    ctx.strokeStyle = '#2b1204';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(8.5, -2.5, 9.5, 6.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    // Sharp upper & lower fangs
+    ctx.beginPath(); ctx.moveTo(2, -7); ctx.lineTo(4.5, -1.5); ctx.lineTo(6.5, -7); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(10.5, -7); ctx.lineTo(12.5, -1.5); ctx.lineTo(15, -7); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(4, 2.5); ctx.lineTo(5.8, -1.5); ctx.lineTo(7.5, 2.5); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(9.5, 2.5); ctx.lineTo(11.3, -1.5); ctx.lineTo(13, 2.5); ctx.closePath(); ctx.fill();
+  } else {
+    ctx.strokeStyle = '#331505';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(1, -3); ctx.quadraticCurveTo(8.5, stunned ? -6 : -0.5, 16, -3.5);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(3, -3.5); ctx.lineTo(4.8, 1); ctx.lineTo(6.5, -3); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(11, -3); ctx.lineTo(12.8, 1); ctx.lineTo(14.5, -3.5); ctx.closePath(); ctx.fill();
+  }
+
+  // Boss whiskers
+  ctx.strokeStyle = '#2b1204';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(-7, -9); ctx.lineTo(-22, -12);
+  ctx.moveTo(-7, -5); ctx.lineTo(-21, -3);
+  ctx.moveTo(23, -9); ctx.lineTo(37, -12);
+  ctx.moveTo(23, -5); ctx.lineTo(36, -3);
+  ctx.stroke();
+
   ctx.restore();
 
   // Iconic Golden Tuna-Can Crown on head!
   ctx.save();
-  ctx.translate(0, -e.r * 1.15 + Math.sin(t / 180) * 2);
+  ctx.translate(0, -45 + Math.sin(t / 180) * 2);
   ctx.fillStyle = '#ffd54f'; ctx.strokeStyle = '#9c640c'; ctx.lineWidth = 2.2;
   ctx.beginPath();
   ctx.moveTo(-20, 7); ctx.lineTo(-24, -12); ctx.lineTo(-9, -3);
