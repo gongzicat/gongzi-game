@@ -326,7 +326,7 @@
   <div id="bossBarWrap" class="hidden">
     <div id="bossName">
       <span id="bossTitle">👑 罐頭霸王貓</span>
-      <span id="bossHpText">260 / 260</span>
+      <span id="bossHpText">312 / 312</span>
     </div>
     <div id="bossBar"><div id="bossFill"></div></div>
   </div>
@@ -375,7 +375,7 @@
       🖐️ <b>拖動公子</b>：滿場卡位攔截，把突襲賓士直接彈飛！<br>
       👆 <b>點按拍擊</b>：遠距精準拍打，疊高連擊狂飆分數倍數！<br>
       🩴 <b>台味三神器</b>：藍白拖連擊、復古電扇吹強風、加厚紙箱堡壘<br>
-      🐱 <b>十波惡戰</b>：1-3單線、4-7雙線（第5波賓士突襲）、8-10高頻迎戰<b>罐頭霸王貓</b>！
+      🐱 <b>十波惡戰</b>：第2波胖虎登場、第3波賓士突襲、4-7雙線夾擊、8-10高頻迎戰<b>罐頭霸王貓</b>！
     </div>
     <div class="btn-row">
       <button class="bigbtn" id="startBtn">開守客廳！</button>
@@ -1065,10 +1065,10 @@ function renderLB(ulEl, list, limit = 8, highlightId = null) {
    Game State & Enemy / Upgrade Definitions
    ========================================================= */
 const TYPES = {
-  orange: { name:'貪吃小橘', hp:2,   speed:86, r:20, dmg:6,  score:18,  coin:5,  kbResist:1.1 },
-  panghu: { name:'巷口胖虎', hp:13,  speed:34, r:33, dmg:15, score:58,  coin:14, kbResist:0.24 },
-  tuxedo: { name:'鬼祟賓士', hp:5,   speed:62, r:23, dmg:11, score:42,  coin:10, kbResist:0.85 },
-  boss:   { name:'罐頭霸王貓', hp:240, speed:30, r:48, dmg:24, score:800, coin:100, kbResist:0.18, isBoss:true }
+  orange: { name:'貪吃小橘', hp:3,   speed:99, r:20, dmg:6,  score:18,  coin:5,  kbResist:1.1 },
+  panghu: { name:'巷口胖虎', hp:17,  speed:39, r:33, dmg:22, score:58,  coin:14, kbResist:0.24 },
+  tuxedo: { name:'鬼祟賓士', hp:7,   speed:71, r:23, dmg:11, score:42,  coin:10, kbResist:0.85 },
+  boss:   { name:'罐頭霸王貓', hp:312, speed:35, r:48, dmg:24, score:800, coin:100, kbResist:0.18, isBoss:true }
 };
 
 const SKILL_DEF = {
@@ -1121,8 +1121,8 @@ function boxDmgReduction() {
 }
 function getEnemyBaseDmg(e) {
   if (e.type === 'panghu' && S.wave >= 4) {
-    // 第 4 波起胖虎對基地傷害提高，強化裝備升級引導
-    return e.dmg + 9 + Math.min(10, (S.wave - 4) * 2);
+    // 第 4 波起胖虎對基地傷害再提高，強化裝備升級引導
+    return e.dmg + 10 + Math.min(12, (S.wave - 4) * 2);
   }
   return e.dmg;
 }
@@ -1185,12 +1185,12 @@ function isBossWave(w) {
 
 function getWaveMeta(w) {
   if (w === 1) return { lanes: ['left'],  badge: '左窗單線', freq: 1.0,  title: '第 1 波：左窗傳來喵喵聲！貪吃小橘摸進來了' };
-  if (w === 2) return { lanes: ['right'], badge: '右窗單線', freq: 0.96, title: '第 2 波：右窗注意！巷口胖虎扛著肚子登場' };
-  if (w === 3) return { lanes: ['left'],  badge: '左窗單線', freq: 0.9,  title: '第 3 波：左窗大塞車！胖虎帶小橘衝鋒' };
-  if (w === 4) return { lanes: ['left', 'right'], badge: '左右雙線', freq: 0.86, title: '第 4 波：左右鐵窗同時失守！雙線夾擊開始' };
-  if (w === 5) return { lanes: ['left', 'right'], badge: '雙線・賓士突襲', freq: 0.82, title: '第 5 波：鬼祟賓士出沒！小心突襲衝刺⚡' };
-  if (w === 6) return { lanes: ['left', 'right'], badge: '左右雙線', freq: 0.78, title: '第 6 波：野貓軍團兩面夾攻，開電扇頂住！' };
-  if (w === 7) return { lanes: ['left', 'right'], badge: '左右雙線', freq: 0.74, title: '第 7 波：胖虎開路、賓士繞背，守好紙箱！' };
+  if (w === 2) return { lanes: ['right'], badge: '右窗・胖虎登場', freq: 0.94, title: '第 2 波：右窗注意！巷口胖虎扛著肚子登場' };
+  if (w === 3) return { lanes: ['left'],  badge: '左窗・賓士突襲', freq: 0.88, title: '第 3 波：鬼祟賓士提前出沒！小心突襲衝刺⚡' };
+  if (w === 4) return { lanes: ['left', 'right'], badge: '左右雙線', freq: 0.84, title: '第 4 波：左右鐵窗同時失守！雙線夾擊開始' };
+  if (w === 5) return { lanes: ['left', 'right'], badge: '雙線混戰⚡', freq: 0.80, title: '第 5 波：胖虎開路、賓士夾擊，手速全開！' };
+  if (w === 6) return { lanes: ['left', 'right'], badge: '左右雙線', freq: 0.76, title: '第 6 波：野貓軍團兩面夾攻，開電扇頂住！' };
+  if (w === 7) return { lanes: ['left', 'right'], badge: '左右雙線', freq: 0.72, title: '第 7 波：胖虎衝鋒、賓士繞背，守好紙箱！' };
   if (w === 8) return { lanes: ['left', 'right'], badge: '高頻雙線🔥', freq: 0.56, title: '第 8 波：高頻總攻！貓海從左右窗狂湧！' };
   if (w === 9) return { lanes: ['left', 'right'], badge: '高頻總攻🔥', freq: 0.50, title: '第 9 波：暴風雨前的總動員，霸王貓就在窗外！' };
   if (w === 10) return { lanes: ['left', 'right'], badge: '👑 終極Boss', freq: 0.58, title: '🚨 第 10 波：罐頭霸王貓駕臨客廳！' };
@@ -1230,9 +1230,9 @@ function startWave(w) {
     const bossLane = Math.random() < 0.5 ? 'left' : 'right';
     S.queue.push({ type: 'boss', lane: bossLane });
     const tier = w === 10 ? 1 : 1 + Math.floor((w - 10) / 5);
-    pushMix('orange', 6 + tier * 2);
-    pushMix('tuxedo', 3 + tier);
-    pushMix('panghu', 2 + tier);
+    pushMix('orange', Math.round((6 + tier * 2) * 1.2));
+    pushMix('tuxedo', Math.round((3 + tier) * 1.2));
+    pushMix('panghu', Math.round((2 + tier) * 1.2));
     // Shuffle minions behind boss
     for (let i = S.queue.length - 1; i > 1; i--) {
       const j = 1 + Math.floor(Math.random() * i);
@@ -1244,9 +1244,13 @@ function startWave(w) {
     AudioEngine.setBgmMode('boss');
     AudioEngine.startBgm('boss');
   } else {
-    const oranges = w <= 3 ? (6 + w * 2) : (w <= 7 ? 7 + w : 10 + w);
-    const panghus = w === 1 ? 0 : (w <= 3 ? w - 1 : (w <= 7 ? 2 + Math.floor((w - 3) / 2) : 4 + Math.floor((w - 7) / 2)));
-    const tuxedos = w >= 5 ? (w <= 7 ? 2 + (w - 5) * 2 : 5 + (w - 7) * 2) : 0;
+    const baseOranges = w <= 3 ? (6 + w * 2) : (w <= 7 ? 7 + w : 10 + w);
+    const basePanghus = w === 1 ? 0 : (w === 2 ? 2 : (w <= 3 ? 2 : (w <= 7 ? 2 + Math.floor((w - 3) / 2) : 4 + Math.floor((w - 7) / 2))));
+    const baseTuxedos = w < 3 ? 0 : (w <= 7 ? w - 1 : 5 + (w - 7) * 2);
+
+    const oranges = Math.round(baseOranges * 1.2);
+    const panghus = basePanghus > 0 ? Math.max(2, Math.round(basePanghus * 1.2)) : 0;
+    const tuxedos = baseTuxedos > 0 ? Math.max(2, Math.round(baseTuxedos * 1.2)) : 0;
 
     pushMix('orange', oranges);
     pushMix('panghu', panghus);
@@ -1283,7 +1287,7 @@ function spawnEnemy(type, lane = 'left', customX = null, customY = null) {
   let hp;
   if (type === 'boss') {
     const tier = S.wave <= 10 ? 1 : 1 + Math.floor((S.wave - 10) / 5);
-    hp = 240 + (tier - 1) * 140;
+    hp = Math.round((240 + (tier - 1) * 140) * 1.3);
   } else {
     const hpScale = 1 + (S.wave - 1) * 0.14;
     hp = Math.ceil(t.hp * hpScale);
@@ -1755,6 +1759,7 @@ function loop(ts) {
   const dt = Math.min((ts - lastTs) / 1000, 0.05);
   lastTs = ts;
   if (S.state === 'playing') update(dt);
+  else updateVisualFX(dt);
   draw(ts);
 }
 
@@ -2006,8 +2011,8 @@ function update(dt) {
             e.bossState = 'charge';
             e.bossTimer = 0.72;
             const ang = Math.atan2(targetY - e.y, targetX - e.x);
-            e.chargeVx = Math.cos(ang) * 245;
-            e.chargeVy = Math.sin(ang) * 245;
+            e.chargeVx = Math.cos(ang) * 282;
+            e.chargeVy = Math.sin(ang) * 282;
             addFloater(e.x, e.y - e.r - 12, '喵吼！！霸王猛撲！', '#ff5252', 18);
             AudioEngine.tone(175, 0.22, 'sawtooth', 0.1, 0, 90);
           } else {
@@ -2053,8 +2058,8 @@ function update(dt) {
           e.tuxState = 'dash';
           e.tuxTimer = 0.48;
           const ang = Math.atan2(targetY - e.y, targetX - e.x);
-          e.dashVx = Math.cos(ang) * 265;
-          e.dashVy = Math.sin(ang) * 265;
+          e.dashVx = Math.cos(ang) * 305;
+          e.dashVy = Math.sin(ang) * 305;
           addFloater(e.x, e.y - e.r - 10, '⚡ 賓士突襲！', '#e0f7fa', 13);
         }
       } else if (e.tuxState === 'dash') {
@@ -2171,7 +2176,7 @@ function update(dt) {
         resetCombo();
         const hitText = S.boxLv > 0
           ? `紙箱扛傷 -${actualDmg}！`
-          : (e.type === 'panghu' && S.wave >= 4 ? `胖虎重撞 -${actualDmg}！` : `罐頭被嗑 -${actualDmg}！`);
+          : (e.type === 'panghu' ? `胖虎重撞 -${actualDmg}！` : `罐頭被嗑 -${actualDmg}！`);
         addFloater(c.x, c.y - 58, hitText, '#ff5252', 17);
         spawnBurst(c.x, c.y - 16, S.boxLv > 0 ? '#d7a86e' : '#ff8a65', 10);
         sfx.hurt();
@@ -2200,6 +2205,14 @@ function update(dt) {
   S.enemies = S.enemies.filter(e => !e.dead);
 
   // Update visual FX
+  updateVisualFX(dt);
+
+  if (!S.queue.length && !S.enemies.length && S.state === 'playing') {
+    waveClear();
+  }
+}
+
+function updateVisualFX(dt) {
   for (const p of S.paws) p.t += dt * 1000;
   S.paws = S.paws.filter(p => p.t < p.dur);
 
@@ -2211,7 +2224,7 @@ function update(dt) {
   }
   S.effects = S.effects.filter(f => f.t < f.life);
 
-  for (const d of S.dust) { d.t += dt * 1000; d.r += dt * 12; }
+  for (const d of S.dust) { d.t += dt * 1000; d.r = Math.min(16, d.r + dt * 10); }
   S.dust = S.dust.filter(d => d.t < d.life);
 
   for (const r of S.rings) r.t += dt * 1000;
@@ -2219,10 +2232,6 @@ function update(dt) {
 
   for (const f of S.floaters) { f.t += dt * 1000; f.y -= dt * 44; }
   S.floaters = S.floaters.filter(f => f.t < f.life);
-
-  if (!S.queue.length && !S.enemies.length && S.state === 'playing') {
-    waveClear();
-  }
 }
 
 /* =========================================================
@@ -2262,8 +2271,9 @@ function waveClear() {
   document.getElementById('upTitle').textContent = isBossWave(S.wave)
     ? `👑 第 ${S.wave} 波霸王貓落跑啦！`
     : `🎉 第 ${S.wave} 波守住了！`;
-  const nextWarn = S.wave === 3 ? '（下波雙線夾擊＋胖虎撞罐頭傷害提高，快升級裝備！）'
-    : S.wave === 4 ? '（下波鬼祟賓士將發動突襲！）'
+  const nextWarn = S.wave === 1 ? '（下波巷口胖虎登場，撞罐頭超痛！）'
+    : S.wave === 2 ? '（下波鬼祟賓士提前突襲⚡，快升級裝備！）'
+    : S.wave === 3 ? '（下波雙線夾擊＋胖虎火力升級，快升級裝備！）'
     : S.wave === 7 ? '（下波進入高頻貓潮！）'
     : S.wave === 9 ? '（下波就是最終 Boss 罐頭霸王貓！）'
     : '';
@@ -2806,7 +2816,7 @@ function drawGongzi(c2d, x, y, t, opts = {}) {
   // Flurry golden combat aura
   if (flurry) {
     const grd = c2d.createRadialGradient(0, 2, 10, 0, 2, 54);
-    grd.addColorStop(0, 'rgba(255,193,7,0.52)');
+    grd.addColorStop(0, 'rgba(255,193,7,0.34)');
     grd.addColorStop(1, 'rgba(255,152,0,0)');
     c2d.fillStyle = grd;
     c2d.beginPath(); c2d.arc(0, 2, 54, 0, Math.PI * 2); c2d.fill();
@@ -2814,7 +2824,7 @@ function drawGongzi(c2d, x, y, t, opts = {}) {
   // Napping cozy healing aura
   if (napping) {
     const grd = c2d.createRadialGradient(0, 4, 8, 0, 4, 48);
-    grd.addColorStop(0, 'rgba(248,187,208,0.52)');
+    grd.addColorStop(0, 'rgba(248,187,208,0.34)');
     grd.addColorStop(1, 'rgba(244,143,177,0)');
     c2d.fillStyle = grd;
     c2d.beginPath(); c2d.arc(0, 4, 48, 0, Math.PI * 2); c2d.fill();
@@ -2848,8 +2858,8 @@ function drawGongzi(c2d, x, y, t, opts = {}) {
 
   if (!drawn) {
     // Minimal loading fallback before sprite onload fires
-    c2d.fillStyle = '#f08b32';
-    c2d.beginPath(); c2d.arc(0, 0, 24, 0, Math.PI * 2); c2d.fill();
+    c2d.fillStyle = 'rgba(240,139,50,0.45)';
+    c2d.beginPath(); c2d.arc(0, 0, 22, 0, Math.PI * 2); c2d.fill();
   }
 
   // Mini 藍白拖 held at side when upgraded!
@@ -2979,11 +2989,12 @@ function drawEnemy(e, t) {
   else if (e.type === 'boss') drawBossCat(e, wib, t);
 
   if (e.flash > 0) {
-    const fg = ctx.createRadialGradient(0, -2, 4, 0, -2, e.r * 1.15);
-    fg.addColorStop(0, `rgba(255,248,225,${e.flash * 0.72})`);
+    const fAlpha = Math.max(0, Math.min(1, e.flash)) * 0.55;
+    const fg = ctx.createRadialGradient(0, -2, 4, 0, -2, e.r * 1.12);
+    fg.addColorStop(0, `rgba(255,248,225,${fAlpha})`);
     fg.addColorStop(1, 'rgba(255,248,225,0)');
     ctx.fillStyle = fg;
-    ctx.beginPath(); ctx.arc(0, -2, e.r * 1.15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, -2, e.r * 1.12, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
 
@@ -3355,11 +3366,11 @@ function drawBossCat(e, wib, t) {
   ctx.save();
 
   // Boss menace aura
-  const aura = ctx.createRadialGradient(0, 0, 18, 0, 0, e.r * 1.48);
-  aura.addColorStop(0, raging ? 'rgba(255,61,0,0.46)' : 'rgba(255,193,7,0.34)');
+  const aura = ctx.createRadialGradient(0, 0, 18, 0, 0, e.r * 1.42);
+  aura.addColorStop(0, raging ? 'rgba(255,61,0,0.34)' : 'rgba(255,193,7,0.24)');
   aura.addColorStop(1, 'rgba(255,87,34,0)');
   ctx.fillStyle = aura;
-  ctx.beginPath(); ctx.arc(0, 0, e.r * 1.48, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 0, e.r * 1.42, 0, Math.PI * 2); ctx.fill();
 
   // Royal tattered crimson cape behind Boss
   ctx.fillStyle = '#b71c1c';
@@ -3550,20 +3561,21 @@ function drawBossCat(e, wib, t) {
 
 /* Paw Swipe VFX */
 function drawPawSwipe(p) {
-  const prog = p.t / p.dur;
+  const prog = Math.max(0, Math.min(1, p.t / p.dur));
+  if (prog >= 1) return;
   const ease = 1 - Math.pow(1 - prog, 3);
   const cx = p.fromX + (p.x - p.fromX) * Math.min(1, ease * 1.15);
   const cy = p.fromY + (p.y - p.fromY) * Math.min(1, ease * 1.15);
 
   ctx.save();
-  ctx.globalAlpha = (1 - prog) * 0.55;
+  ctx.globalAlpha = Math.max(0, Math.min(1, (1 - prog) * 0.55));
   ctx.strokeStyle = p.flurry ? '#ffca28' : '#ffe4c4';
   ctx.lineWidth = p.flurry ? 14 : 10; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.moveTo(p.fromX, p.fromY); ctx.lineTo(cx, cy); ctx.stroke();
 
   ctx.translate(cx, cy);
   ctx.rotate(p.ang + Math.PI / 2);
-  ctx.globalAlpha = 1 - Math.pow(prog, 2);
+  ctx.globalAlpha = Math.max(0, Math.min(1, 1 - Math.pow(prog, 2)));
   const sc = 0.85 + Math.sin(prog * Math.PI) * 0.45;
   ctx.scale(sc, sc);
 
@@ -3589,23 +3601,30 @@ function draw(t) {
   drawLivingRoomBg(t);
   drawRetroFanAndWind(t);
 
-  // Expanding rings
+  // Expanding rings (clamped translucent stroke, always fades cleanly)
   for (const r of S.rings) {
-    const p = r.t / r.life;
+    const p = Math.max(0, Math.min(1, r.t / r.life));
+    if (p >= 1) continue;
     ctx.save();
-    ctx.globalAlpha = 1 - p;
+    ctx.globalAlpha = Math.max(0, Math.min(1, (1 - p) * 0.78));
     ctx.strokeStyle = r.color;
-    ctx.lineWidth = 4 * (1 - p) + 1;
+    ctx.lineWidth = 3.6 * (1 - p) + 0.8;
     ctx.beginPath(); ctx.arc(r.x, r.y, 12 + p * r.maxR, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
 
-  // Dust puffs
+  // Dust puffs (soft radial fade, strictly clamped alpha so never solid opaque)
   for (const d of S.dust) {
+    const p = Math.max(0, Math.min(1, d.t / d.life));
+    if (p >= 1) continue;
+    const rad = Math.max(2, Math.min(16, d.r));
+    const alpha = Math.max(0, Math.min(0.36, (1 - p) * 0.36));
     ctx.save();
-    ctx.globalAlpha = (1 - d.t / d.life) * 0.45;
-    ctx.fillStyle = '#f5dec0';
-    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
+    const dg = ctx.createRadialGradient(d.x, d.y, 0, d.x, d.y, rad);
+    dg.addColorStop(0, `rgba(245,222,192,${alpha})`);
+    dg.addColorStop(1, 'rgba(245,222,192,0)');
+    ctx.fillStyle = dg;
+    ctx.beginPath(); ctx.arc(d.x, d.y, rad, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -3664,12 +3683,15 @@ function draw(t) {
     ctx.restore();
   }
 
-  // Spark particles
+  // Spark particles (clamped translucent fade + shrink so never opaque blobs)
   for (const f of S.effects) {
+    const p = Math.max(0, Math.min(1, f.t / f.life));
+    if (p >= 1) continue;
+    const rad = Math.max(0.8, Math.min(8, f.r) * (1 - p * 0.45));
     ctx.save();
-    ctx.globalAlpha = 1 - f.t / f.life;
+    ctx.globalAlpha = Math.max(0, Math.min(0.82, (1 - p) * 0.82));
     ctx.fillStyle = f.color;
-    ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(f.x, f.y, rad, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -3678,9 +3700,10 @@ function draw(t) {
   const floaterPadX = 12;
   const floaterMaxW = Math.max(40, W - floaterPadX * 2);
   for (const f of S.floaters) {
-    const p = f.t / f.life;
+    const p = Math.max(0, Math.min(1, f.t / f.life));
+    if (p >= 1) continue;
     ctx.save();
-    ctx.globalAlpha = 1 - Math.pow(p, 1.8);
+    ctx.globalAlpha = Math.max(0, Math.min(1, 1 - Math.pow(p, 1.8)));
     ctx.font = `900 ${f.size}px "PingFang TC","Microsoft JhengHei",sans-serif`;
     const textW = ctx.measureText(f.text).width;
     const halfW = Math.min(textW, floaterMaxW) / 2;
